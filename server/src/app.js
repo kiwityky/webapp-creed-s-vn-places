@@ -44,13 +44,15 @@ function createApp(opts) {
           'img-src': ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
           'style-src': ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
           'script-src': ["'self'"],
-          'connect-src': ["'self'"],
+          'connect-src': ["'self'", 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
           'font-src': ["'self'", 'data:'],
           'worker-src': ["'self'", 'blob:'],
           'upgrade-insecure-requests': null, // app may run over plain http on a LAN
         },
       },
       crossOriginEmbedderPolicy: false,
+      // OSM tile servers reject requests without a Referer.
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     })
   );
   app.use(cookieParser());

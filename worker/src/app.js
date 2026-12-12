@@ -30,7 +30,7 @@ export function createApp(opts = {}) {
         imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
         scriptSrc: ["'self'"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
         fontSrc: ["'self'", 'data:'],
         workerSrc: ["'self'", 'blob:'],
         baseUri: ["'self'"],
@@ -39,6 +39,8 @@ export function createApp(opts = {}) {
         objectSrc: ["'none'"],
       },
       crossOriginEmbedderPolicy: false,
+      // OSM tile servers reject requests without a Referer.
+      referrerPolicy: 'strict-origin-when-cross-origin',
     })
   );
   app.use('/api/*', async (c, next) => {
