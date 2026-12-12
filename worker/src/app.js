@@ -1,0 +1,79 @@
+import { Hono } from 'hono';
+import { secureHeaders } from 'hono/secure-headers';
+import { HttpError } from './lib/http.js';
+import { requireAuth } from './lib/auth.js';
+import { createGeocoder } from './lib/nominatim.js';
+import { authRoutes } from './routes/auth.js';
+import { categoryRoutes } from './routes/categories.js';
+import { placeRoutes } from './routes/places.js';
+import { backupRoutes } from './routes/backup.js';
+import { miscRoutes } from './routes/misc.js';
+import { uploadRoutes } from './routes/uploads.js';
+
+/**
+ * Build the Hono app. Options (tests): fetchImpl, geocodeIntervalMs, geocodeCache.
+ * Bindings (env): DB (D1), PHOTOS (R2), ASSETS (static assets), APP_PASSWORD, JWT_SECRET (secrets).
+ */
+export function createApp(opts = {}) {
+  const geocoder = createGeocoder({
+    ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
+    ...(opts.geocodeIntervalMs !== undefined ? { minIntervalMs: opts.geocodeIntervalMs } : {}),
+    ...(opts.geocodeCache !== undefined ? { cache: opts.geocodeCache } : {}),
+  });
+  const app = new Hono();
+
+  app.use(
+    '*',
+    secureHeaders({
+      contentSecurityPolicy: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+        scriptSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'", 'data:'],
+        workerSrc: ["'self'", 'blob:'],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'self'"],
+        objectSrc: ["'none'"],
+      },
+      crossOriginEmbedderPolicy: false,
+    })
+  );
+  app.use('/api/*', async (c, next) => {
+    await next();
+    if (!c.res.headers.has('Cache-Control')) c.res.headers.set('Cache-Control', 'no-store');
+  });
+
+  app.get('/api/health', (c) => c.json({ ok: true }));
+  app.route('/api/auth', authRoutes());
+  app.use('/api/*', requireAuth);
+  app.route('/api/categories', categoryRoutes());
+  app.route('/api', placeRoutes());
+  app.route('/api', backupRoutes());
+  app.route('/api', miscRoutes(geocoder));
+  app.all('/api/*', (c) => c.json({ error: 'Không tìm thấy API' }, 404));
+
+  app.use('/uploads/*', requireAuth);
+  app.route('/uploads', uploadRoutes());
+
+  // Everything else is the SPA (normally served by Static Assets before the Worker runs).
+  app.all('*', async (c) => {
+    if (c.env && c.env.ASSETS) {
+      const res = await c.env.ASSETS.fetch(c.req.raw);
+      return new Response(res.body, res); // mutable copy so middleware can add headers
+    }
+    return c.json({ error: 'Không tìm thấy' }, 404);
+  });
+
+  app.onError((err, c) => {
+    if (err instanceof HttpError) {
+      return c.json({ error: err.message, ...err.extra }, err.status);
+    }
+    console.error(err);
+    return c.json({ error: 'Lỗi máy chủ' }, 500);
+  });
+
+  return app;
+}
