@@ -9,6 +9,7 @@ import { placeRoutes } from './routes/places.js';
 import { backupRoutes } from './routes/backup.js';
 import { miscRoutes } from './routes/misc.js';
 import { uploadRoutes } from './routes/uploads.js';
+import { tileRoutes } from './routes/tiles.js';
 
 /**
  * Build the Hono app. Options (tests): fetchImpl, geocodeIntervalMs, geocodeCache.
@@ -59,6 +60,9 @@ export function createApp(opts = {}) {
 
   app.use('/uploads/*', requireAuth);
   app.route('/uploads', uploadRoutes());
+
+  app.use('/tiles/*', requireAuth);
+  app.route('/tiles', tileRoutes({ fetchImpl: opts.fetchImpl }));
 
   // Everything else is the SPA (normally served by Static Assets before the Worker runs).
   app.all('*', async (c) => {

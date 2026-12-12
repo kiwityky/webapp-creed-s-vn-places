@@ -79,10 +79,30 @@ function createApp(opts) {
     express.static(uploadsDir, { maxAge: '365d', immutable: true, index: false, dotfiles: 'deny', fallthrough: false })
   );
 
+  // Proxy OSM tiles (some Vietnamese networks cannot reach tile.openstreetmap.org directly).
+  app.get('/tiles/:z/:x/:file', auth, async (req, res) => {
+    const m = /^(\d+)\.png$/.exec(req.params.file);
+    const z = Number(req.params.z), x = Number(req.params.x), y = m ? Number(m[1]) : NaN;
+    const n = 2 ** z;
+    if (!/^\d+$/.test(req.params.z) || !/^\d+$/.test(req.params.x) || !m || z > 19 || x >= n || y >= n) {
+      return res.status(400).json({ error: 'Tile không hợp lệ' });
+    }
+    try {
+      const r = await (opts.fetchImpl || fetch)(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, {
+        headers: { 'User-Agent': 'vn-places-personal/1.0', Referer: `${req.protocol}://${req.get('host')}/` },
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' });
+      res.send(Buffer.from(await r.arrayBuffer()));
+    } catch {
+      res.status(502).json({ error: 'Không tải được bản đồ' });
+    }
+  });
+
   if (production && clientDist && fs.existsSync(path.join(clientDist, 'index.html'))) {
     app.use(express.static(clientDist, { index: false, maxAge: '1h', setHeaders: assetHeaders }));
     app.get('/{*splat}', (req, res, next) => {
-      if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+      if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/tiles')) return next();
       res.set('Cache-Control', 'no-cache');
       res.sendFile(path.join(clientDist, 'index.html'));
     });

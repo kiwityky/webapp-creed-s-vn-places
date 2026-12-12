@@ -6,7 +6,8 @@ import { escapeHtml } from '../utils/format.js';
 
 export const VN_CENTER = [16.0, 106.0];
 export const VN_ZOOM = 6;
-export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// Tiles OSM đi qua server (/tiles) vì một số mạng ở VN không tải trực tiếp được tile.openstreetmap.org.
+export const TILE_URL = '/tiles/{z}/{x}/{y}.png';
 export const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
 const iconCache = new Map();
