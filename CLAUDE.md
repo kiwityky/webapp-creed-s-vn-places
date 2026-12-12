@@ -87,3 +87,9 @@ docker compose up -d --build                # http://localhost:3000
 
 ## Ý tưởng tiếp theo
 Nhập địa điểm từ link Google Maps; chia sẻ một địa điểm; đồng bộ sao lưu tự động lên Google Drive/S3.
+
+## Quyết định 2026-12-12 (sau): bản đồ vector MapLibre
+- Google Cloud báo "Maps Platform unavailable in this region" cho tài khoản thanh toán của anh → không có Google key. Anh chọn bản đồ vector miễn phí.
+- Thứ tự bản đồ trong wrapper (`PlacesMap`, `LocationPicker`, `MiniMap`): Google (nếu có key) > **MapLibre GL + OpenFreeMap "liberty"** > Leaflet raster.
+- Mọi request bản đồ vector đi qua proxy cùng origin `/ofm/*` → `tiles.openfreemap.org` (worker/src/routes/ofm.js, server/src/lib/ofm.js), JSON được viết lại URL về `/ofm`. Raster fallback qua `/tiles/*`. Cả hai cần đăng nhập.
+- maplibre-gl tải lazy (chunk riêng). Nhãn ưu tiên `name:vi`.

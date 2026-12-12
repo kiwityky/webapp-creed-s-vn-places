@@ -31,7 +31,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/tiles\//, /^\/ofm\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           // Google Maps (maps.googleapis.com, *.gstatic.com…) cố ý KHÔNG có route ở đây:
@@ -66,6 +66,16 @@ export default defineConfig({
               cacheableResponse: { statuses: [200] },
             },
           },
+          {
+            // Bản đồ vector OpenFreeMap qua proxy /ofm (style, TileJSON, tile .pbf, sprite, font) → dùng offline vùng đã xem
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/ofm/'),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'map-vector',
+              expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
         ],
       },
     }),
@@ -76,6 +86,7 @@ export default defineConfig({
       '/api': { target: API_TARGET, changeOrigin: true },
       '/uploads': { target: API_TARGET, changeOrigin: true },
       '/tiles': { target: API_TARGET, changeOrigin: true },
+      '/ofm': { target: API_TARGET, changeOrigin: false },
     },
   },
   preview: {
@@ -83,7 +94,8 @@ export default defineConfig({
       '/api': { target: API_TARGET, changeOrigin: true },
       '/uploads': { target: API_TARGET, changeOrigin: true },
       '/tiles': { target: API_TARGET, changeOrigin: true },
+      '/ofm': { target: API_TARGET, changeOrigin: false },
     },
   },
-  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 900 },
+  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 1000 /* maplibre-gl (~940 kB) là chunk nạp động */ },
 });

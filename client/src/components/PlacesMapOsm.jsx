@@ -1,43 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { MapContainer, TileLayer, Circle, CircleMarker, useMap } from 'react-leaflet';
 import L, { categoryIcon, TILE_ATTR, TILE_URL, VN_CENTER, VN_ZOOM } from '../lib/leaflet.js';
-import { hasCoords, formatDistance } from '../utils/format.js';
-
-function popupContent(place, onOpen) {
-  const el = document.createElement('div');
-  el.className = 'map-popup';
-  const cat = place.category || {};
-  const head = document.createElement('div');
-  head.className = 'map-popup__cat';
-  head.textContent = `${cat.icon || '📍'} ${cat.name || ''}`;
-  const title = document.createElement('div');
-  title.className = 'map-popup__name';
-  title.textContent = place.name;
-  el.append(head, title);
-  if (place.address) {
-    const a = document.createElement('div');
-    a.className = 'map-popup__addr';
-    a.textContent = place.address;
-    el.append(a);
-  }
-  if (place.distance_km !== undefined && place.distance_km !== null) {
-    const d = document.createElement('div');
-    d.className = 'map-popup__dist';
-    d.textContent = `Cách ${formatDistance(place.distance_km)}`;
-    el.append(d);
-  }
-  const link = document.createElement('a');
-  link.href = `/places/${place.id}`;
-  link.className = 'map-popup__link';
-  link.textContent = 'Xem chi tiết →';
-  link.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    onOpen(place.id);
-  });
-  el.append(link);
-  return el;
-}
+import { hasCoords } from '../utils/format.js';
+import { popupContent } from '../lib/mapPopup.js';
 
 function ClusterLayer({ places, focusId, onOpen, fitKey, fallbackCenter }) {
   const map = useMap();

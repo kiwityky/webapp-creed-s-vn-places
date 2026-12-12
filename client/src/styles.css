@@ -1462,6 +1462,71 @@ button:disabled,
   text-decoration: underline;
 }
 
+/* MapLibre GL (vector OpenFreeMap). Style bản đồ luôn sáng (không đảo màu ở chế độ tối) → popup nền trắng, chữ tối. */
+.map--libre {
+  position: relative;
+}
+
+.maplibregl-popup-content {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm, 8px);
+  box-shadow: var(--shadow-2);
+}
+
+.maplibregl-popup-close-button {
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+  line-height: 30px;
+  color: #6b7280;
+  border-radius: 0 var(--radius-sm, 8px) 0 0;
+}
+
+.maplibregl-popup .map-popup {
+  color: #1b1d21;
+  font-family: var(--font);
+}
+
+.maplibregl-popup .map-popup__cat,
+.maplibregl-popup .map-popup__addr {
+  color: #50555f;
+}
+
+.maplibregl-popup .map-popup__dist {
+  color: #1e88e5;
+}
+
+.maplibregl-popup a.map-popup__link {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-weight: 700;
+  color: #c62828;
+  text-decoration: none;
+}
+
+.maplibregl-popup a.map-popup__link:hover {
+  text-decoration: underline;
+}
+
+.maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+}
+
+.maplibregl-ctrl-attrib {
+  color: #333;
+}
+
+.loc-picker__map .map--picker .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: crosshair;
+}
+
+.loc-picker__map .map--picker .maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+
 .loc-picker__gsearch gmp-place-autocomplete,
 .loc-picker__gsearch .gm-ac {
   display: block;

@@ -10,6 +10,7 @@ const { openDb } = require('./db');
 const { requireAuth } = require('./lib/auth');
 const { HttpError } = require('./lib/http');
 const { createGeocoder } = require('./lib/nominatim');
+const { ofmHandler } = require('./lib/ofm');
 
 const MULTER_MESSAGES = {
   LIMIT_FILE_SIZE: [413, 'File quá lớn (tối đa 15MB mỗi ảnh)'],
@@ -59,6 +60,7 @@ function createApp(opts) {
           'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
           'frame-src': ['*.google.com'],
           'worker-src': ["'self'", 'blob:'],
+          'child-src': ["'self'", 'blob:'], // MapLibre GL web worker (older Safari)
           'upgrade-insecure-requests': null, // app may run over plain http on a LAN
         },
       },
@@ -115,10 +117,13 @@ function createApp(opts) {
     }
   });
 
+  // Proxy OpenFreeMap vector map (MapLibre) — same-origin for the same reason.
+  app.use('/ofm', auth, ofmHandler({ fetchImpl: opts.fetchImpl }));
+
   if (production && clientDist && fs.existsSync(path.join(clientDist, 'index.html'))) {
     app.use(express.static(clientDist, { index: false, maxAge: '1h', setHeaders: assetHeaders }));
     app.get('/{*splat}', (req, res, next) => {
-      if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/tiles')) return next();
+      if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/tiles') || req.path.startsWith('/ofm')) return next();
       res.set('Cache-Control', 'no-cache');
       res.sendFile(path.join(clientDist, 'index.html'));
     });

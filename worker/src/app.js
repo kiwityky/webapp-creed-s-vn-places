@@ -10,6 +10,7 @@ import { backupRoutes } from './routes/backup.js';
 import { miscRoutes } from './routes/misc.js';
 import { uploadRoutes } from './routes/uploads.js';
 import { tileRoutes } from './routes/tiles.js';
+import { ofmRoutes } from './routes/ofm.js';
 
 /**
  * Build the Hono app. Options (tests): fetchImpl, geocodeIntervalMs, geocodeCache.
@@ -45,6 +46,7 @@ export function createApp(opts = {}) {
         fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
         frameSrc: ['*.google.com'],
         workerSrc: ["'self'", 'blob:'],
+        childSrc: ["'self'", 'blob:'], // MapLibre GL web worker (older Safari)
         baseUri: ["'self'"],
         formAction: ["'self'"],
         frameAncestors: ["'self'"],
@@ -78,6 +80,9 @@ export function createApp(opts = {}) {
 
   app.use('/tiles/*', requireAuth);
   app.route('/tiles', tileRoutes({ fetchImpl: opts.fetchImpl }));
+
+  app.use('/ofm/*', requireAuth);
+  app.route('/ofm', ofmRoutes({ fetchImpl: opts.fetchImpl }));
 
   // Everything else is the SPA (normally served by Static Assets before the Worker runs).
   app.all('*', async (c) => {

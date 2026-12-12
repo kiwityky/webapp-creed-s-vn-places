@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import { categoryIcon, TILE_ATTR, TILE_URL } from '../lib/leaflet.js';
 import { categoryMarkerContent, useGoogleMaps } from '../lib/gmaps.js';
+import { useMapLibre } from '../lib/maplibre.js';
+import MiniMapLibre from './MiniMapLibre.jsx';
 
 function MiniMapGoogle({ google, lat, lng, category }) {
   const elRef = useRef(null);
@@ -44,11 +46,14 @@ function MiniMapGoogle({ google, lat, lng, category }) {
   return <div ref={elRef} className="map map--google" />;
 }
 
-// Bản đồ nhỏ ở trang chi tiết (điện thoại): Google nếu có, ngược lại Leaflet
+// Bản đồ nhỏ ở trang chi tiết (điện thoại): Google nếu có, rồi MapLibre, cuối cùng Leaflet
 export default function MiniMap({ lat, lng, category }) {
   const { status, google } = useGoogleMaps();
+  const libre = useMapLibre(status === 'off');
   if (status === 'ready' && google) return <MiniMapGoogle google={google} lat={lat} lng={lng} category={category} />;
   if (status !== 'off') return <div className="map" />;
+  if (libre.status === 'ready') return <MiniMapLibre maplibregl={libre.maplibregl} lat={lat} lng={lng} category={category} />;
+  if (libre.status !== 'off') return <div className="map" />;
   return (
     <MapContainer
       center={[lat, lng]}
