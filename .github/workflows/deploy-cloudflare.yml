@@ -51,6 +51,9 @@ jobs:
           npm ci --prefix client
           npm ci --prefix worker
 
+      - name: Build giao diện
+        run: npm run build --prefix client
+
       - name: Chạy test
         working-directory: worker
         run: npm test
