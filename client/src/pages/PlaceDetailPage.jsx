@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import { api } from '../api/client.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -8,7 +7,7 @@ import Icon from '../components/Icon.jsx';
 import Lightbox from '../components/Lightbox.jsx';
 import { ConfirmModal } from '../components/Modal.jsx';
 import { CategoryDot, EmptyState, PageHeader, Spinner } from '../components/Common.jsx';
-import { categoryIcon, TILE_ATTR, TILE_URL } from '../lib/leaflet.js';
+import MiniMap from '../components/MiniMap.jsx';
 import { DESKTOP_QUERY, useMediaQuery } from '../hooks/index.js';
 import {
   copyText,
@@ -226,17 +225,7 @@ export default function PlaceDetailPage() {
 
         {!isDesktop && hasCoords(place) && (
           <div className="detail__minimap">
-            <MapContainer
-              center={[Number(place.lat), Number(place.lng)]}
-              zoom={16}
-              className="map"
-              scrollWheelZoom={false}
-              dragging={!('ontouchstart' in window)}
-              attributionControl
-            >
-              <TileLayer url={TILE_URL} attribution={TILE_ATTR} />
-              <Marker position={[Number(place.lat), Number(place.lng)]} icon={categoryIcon(cat, { active: true })} />
-            </MapContainer>
+            <MiniMap lat={Number(place.lat)} lng={Number(place.lng)} category={cat} />
           </div>
         )}
 

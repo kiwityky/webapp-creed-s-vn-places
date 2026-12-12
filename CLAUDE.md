@@ -17,6 +17,13 @@ Web app **một người dùng** lưu địa điểm yêu thích ở Việt Nam 
 - Đã cân nhắc Supabase + Vercel nhưng loại vì dự án free tự tạm dừng sau 7 ngày không dùng.
 - Anh Dũng tự đẩy mã lên GitHub.
 
+## Quyết định 2026-12-12: Google Maps
+- Bản đồ dùng **Google Maps JavaScript API + Places autocomplete** (lý do: anh thấy bản đồ OSM xấu, mạng của anh không vào được tile.openstreetmap.org).
+- Khoá là secret Worker `GOOGLE_MAPS_API_KEY` (Express: biến môi trường cùng tên), client lấy qua `GET /api/config` (cần đăng nhập) → `{ google_maps_key }`. Khoá trình duyệt, giới hạn theo HTTP referrer.
+- Không có khoá → fallback bản đồ Leaflet/OSM qua proxy `/tiles` của Worker.
+- CSP (client/public/_headers, worker secureHeaders, server helmet) đã thêm các nguồn Google theo hướng dẫn CSP của Google Maps (`'unsafe-eval'`, `blob:`, `*.googleapis.com`, `*.gstatic.com`, `*.google.com`…).
+- GitHub Actions: secret tuỳ chọn `GOOGLE_MAPS_API_KEY` → `wrangler secret put` nếu có.
+
 ## Kiến trúc
 ```
 vn-places/
@@ -26,7 +33,7 @@ vn-places/
 │   ├── wrangler.jsonc     # assets ../client/dist (SPA), run_worker_first /api/* /uploads/*; database_id cần thay
 │   ├── migrations/        # schema D1 + seed danh mục + bảng login_attempts
 │   ├── src/               # app.js, routes/ (auth, categories, places, backup, misc, uploads), lib/
-│   └── test/              # vitest + @cloudflare/vitest-pool-workers (37 test)
+│   └── test/              # vitest + @cloudflare/vitest-pool-workers
 ├── server/                # (dự phòng) Node 22, Express 5, better-sqlite3, sharp, multer (CommonJS)
 │   ├── src/index.js       # entry; thoát nếu thiếu APP_PASSWORD
 │   ├── src/app.js         # createApp(opts) — dùng được trong test (DATA_DIR tạm, fetch giả)
@@ -76,6 +83,7 @@ docker compose up -d --build                # http://localhost:3000
 - Chưa kiểm chứng: `docker build` (môi trường tạo mã không có Docker), tile OSM và Nominatim thật (bị chặn mạng trong môi trường tạo mã).
 
 - 2026-10-24 (sau): chuyển sang Cloudflare. Worker 37/37 test pass, `wrangler deploy --dry-run` OK, chạy thử `wrangler dev` + trình duyệt: đăng nhập, thêm địa điểm, tải ảnh (ra 1600×1067 + thumb) OK. Chưa deploy thật (anh tự tạo tài khoản Cloudflare và chạy theo README).
+- 2026-12-12: thêm `GET /api/config` (khoá Google Maps), CSP cho Google Maps, secret tuỳ chọn trong workflow. Worker 44/44, server 31/31 test pass.
 
 ## Ý tưởng tiếp theo
 Nhập địa điểm từ link Google Maps; chia sẻ một địa điểm; đồng bộ sao lưu tự động lên Google Drive/S3.

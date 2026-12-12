@@ -68,6 +68,9 @@ export default function PlaceFormPage() {
   const cameraInput = useRef(null);
   const newFilesRef = useRef(newFiles);
   newFilesRef.current = newFiles;
+  // Bản form mới nhất (cập nhật đồng bộ khi tự điền từ Google để onLocation đọc đúng)
+  const formRef = useRef(form);
+  formRef.current = form;
 
   // Tải dữ liệu khi sửa
   useEffect(() => {
@@ -109,8 +112,9 @@ export default function PlaceFormPage() {
   const onLocation = async (pt) => {
     set('location', pt);
     if (!pt || !online) return;
-    const needAddr = !form.address.trim();
-    const needProv = !form.province_code;
+    const cur = formRef.current;
+    const needAddr = !cur.address.trim();
+    const needProv = !cur.province_code;
     if (!needAddr && !needProv) return;
     setGeoBusy(true);
     try {
@@ -128,6 +132,28 @@ export default function PlaceFormPage() {
     } finally {
       setGeoBusy(false);
     }
+  };
+
+  // Chọn địa điểm từ Google Places → chỉ điền các trường còn trống
+  const onPlaceDetails = (d) => {
+    if (!d) return;
+    const cur = formRef.current;
+    const patch = {};
+    ['name', 'address', 'phone', 'website', 'opening_hours'].forEach((k) => {
+      const v = typeof d[k] === 'string' ? d[k].trim() : '';
+      if (v && !String(cur[k] || '').trim()) patch[k] = v;
+    });
+    if (!Object.keys(patch).length) return;
+    formRef.current = { ...cur, ...patch };
+    setForm((f) => {
+      const next = { ...f };
+      Object.entries(patch).forEach(([k, v]) => {
+        if (!String(f[k] || '').trim()) next[k] = v;
+      });
+      return next;
+    });
+    if (patch.name && errors.name) setErrors((e) => ({ ...e, name: undefined }));
+    toast.success('Đã điền thông tin từ Google Maps');
   };
 
   const addFiles = (list) => {
@@ -346,6 +372,7 @@ export default function PlaceFormPage() {
             <LocationPicker
               value={form.location}
               onChange={onLocation}
+              onPlaceDetails={onPlaceDetails}
               defaultCenter={provinceCenter}
               disabled={saving}
             />

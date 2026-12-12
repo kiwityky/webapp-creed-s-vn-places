@@ -34,6 +34,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          // Google Maps (maps.googleapis.com, *.gstatic.com…) cố ý KHÔNG có route ở đây:
+          // service worker để trình duyệt tải trực tiếp, không lưu cache (điều khoản Google + khoá API).
           {
             // Hàm được tuần tự hoá vào sw.js → không dùng biến bên ngoài
             urlPattern: ({ url, sameOrigin }) =>

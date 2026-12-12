@@ -31,6 +31,25 @@ Cloudflare Dashboard → Workers & Pages → `vn-places` → Settings → **Buil
 
 Secrets đã đặt bằng `wrangler secret put` được giữ nguyên, không nằm trong Git.
 
+Nếu dùng GitHub Actions (`.github/workflows/deploy-cloudflare.yml`), có thể thêm GitHub secret tuỳ chọn `GOOGLE_MAPS_API_KEY`; workflow sẽ tự đặt nó cho Worker.
+
+### Bản đồ Google (tuỳ chọn)
+
+Mặc định app dùng bản đồ OpenStreetMap (tải qua Worker). Muốn dùng bản đồ Google và gợi ý địa điểm, tạo khoá trình duyệt:
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → tạo project → bật **Billing** (Google cho hạn mức miễn phí hằng tháng, dùng cá nhân thường không mất tiền).
+2. APIs & Services → Library → bật **Maps JavaScript API** và **Places API (New)**.
+3. APIs & Services → Credentials → **Create credentials → API key**, rồi sửa khoá:
+   - Application restrictions: **Websites** → thêm `https://vn-places.<tên>.workers.dev/*` (và `http://localhost:5173/*`, `http://localhost:8787/*` nếu chạy thử trên máy).
+   - API restrictions: **Restrict key** → chỉ chọn Maps JavaScript API và Places API (New).
+4. Đặt khoá cho Worker rồi mở lại app:
+   ```bash
+   cd worker && npx wrangler secret put GOOGLE_MAPS_API_KEY
+   ```
+   (Chạy trên máy: thêm `GOOGLE_MAPS_API_KEY=...` vào `worker/.dev.vars`; bản Docker: vào `.env`.)
+
+Khoá này lộ ra trình duyệt (bình thường với Maps JS API), nên bắt buộc giới hạn theo tên miền như trên. Xoá secret (`npx wrangler secret delete GOOGLE_MAPS_API_KEY`) thì app quay về OSM.
+
 ## Phát triển trên máy
 
 ```bash

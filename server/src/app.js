@@ -19,7 +19,8 @@ const MULTER_MESSAGES = {
 
 /**
  * Build the Express app. Options:
- *  dataDir, password, jwtSecret (required); production, clientDist, fetchImpl, geocodeIntervalMs (optional)
+ *  dataDir, password, jwtSecret (required); production, clientDist, fetchImpl, geocodeIntervalMs,
+ *  googleMapsKey (optional; defaults to process.env.GOOGLE_MAPS_API_KEY)
  */
 function createApp(opts) {
   const { dataDir, password, jwtSecret, production = false, clientDist } = opts;
@@ -41,11 +42,22 @@ function createApp(opts) {
         useDefaults: true,
         directives: {
           'default-src': ["'self'"],
-          'img-src': ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
-          'style-src': ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-          'script-src': ["'self'"],
-          'connect-src': ["'self'", 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
-          'font-src': ["'self'", 'data:'],
+          // Google Maps JS API (https://developers.google.com/maps/documentation/javascript/content-security-policy)
+          'img-src': [
+            "'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com',
+            'https://*.googleapis.com', 'https://*.gstatic.com', '*.google.com', '*.googleusercontent.com',
+          ],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://unpkg.com', 'https://fonts.googleapis.com'],
+          'script-src': [
+            "'self'", 'https://*.googleapis.com', 'https://*.gstatic.com', '*.google.com', 'https://*.ggpht.com',
+            '*.googleusercontent.com', "'unsafe-eval'", 'blob:',
+          ],
+          'connect-src': [
+            "'self'", 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org',
+            'https://*.googleapis.com', '*.google.com', 'https://*.gstatic.com', 'data:', 'blob:',
+          ],
+          'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
+          'frame-src': ['*.google.com'],
           'worker-src': ["'self'", 'blob:'],
           'upgrade-insecure-requests': null, // app may run over plain http on a LAN
         },
@@ -67,6 +79,10 @@ function createApp(opts) {
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   app.use('/api/auth', require('./routes/auth')(ctx));
   app.use('/api', auth);
+  app.get('/api/config', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ google_maps_key: (opts.googleMapsKey !== undefined ? opts.googleMapsKey : process.env.GOOGLE_MAPS_API_KEY) || null });
+  });
   app.use('/api/categories', require('./routes/categories')(ctx));
   app.use('/api', require('./routes/places')(ctx));
   app.use('/api', require('./routes/backup')(ctx));

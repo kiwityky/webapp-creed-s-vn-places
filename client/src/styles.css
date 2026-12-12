@@ -1403,6 +1403,83 @@ button:disabled,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
+/* Google Maps (AdvancedMarkerElement, InfoWindow, Places autocomplete) */
+.gmk {
+  position: relative;
+  cursor: pointer;
+}
+
+.gmk--picker {
+  cursor: grab;
+}
+
+.gmk-cluster {
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.gmk-user {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1e88e5;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  box-sizing: content-box;
+  transform: translateY(50%);
+}
+
+/* InfoWindow luôn nền trắng → chữ tối cố định cả ở chế độ tối */
+.gm-style .map-popup {
+  color: #1b1d21;
+  font-family: var(--font);
+}
+
+.gm-style .map-popup__cat,
+.gm-style .map-popup__addr {
+  color: #50555f;
+}
+
+.gm-style .map-popup__dist {
+  color: #1e88e5;
+}
+
+.gm-style .map-popup__name {
+  padding-right: 0;
+}
+
+.gm-style a.map-popup__link {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-weight: 700;
+  color: #c62828;
+  text-decoration: none;
+}
+
+.gm-style a.map-popup__link:hover {
+  text-decoration: underline;
+}
+
+.loc-picker__gsearch gmp-place-autocomplete,
+.loc-picker__gsearch .gm-ac {
+  display: block;
+  width: 100%;
+  color-scheme: light dark;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+}
+
+.loc-picker__gsearch[hidden] {
+  display: none;
+}
+
+.loc-picker__map .map--picker,
+.loc-picker__map .map--picker .gm-style > div {
+  cursor: crosshair;
+}
+
 .map-status {
   position: absolute;
   top: 12px;

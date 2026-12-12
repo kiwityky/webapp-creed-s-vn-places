@@ -5,6 +5,7 @@
 #   CLOUDFLARE_API_TOKEN   token có quyền: Workers Scripts Edit, D1 Edit, Workers R2 Storage Edit
 #   CLOUDFLARE_ACCOUNT_ID  Account ID (Cloudflare Dashboard → Workers & Pages, cột bên phải)
 #   APP_PASSWORD           mật khẩu đăng nhập app
+#   GOOGLE_MAPS_API_KEY    (tuỳ chọn) khoá Google Maps JS API; không đặt thì app dùng bản đồ OSM
 name: Deploy to Cloudflare
 
 on:
@@ -91,9 +92,14 @@ jobs:
         working-directory: worker
         env:
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
         run: |
           set -euo pipefail
           printf '%s' "$APP_PASSWORD" | npx wrangler secret put APP_PASSWORD
+          # Tuỳ chọn: khoá Google Maps (không có thì giao diện dùng bản đồ OSM qua /tiles).
+          if [ -n "${GOOGLE_MAPS_API_KEY:-}" ]; then
+            printf '%s' "$GOOGLE_MAPS_API_KEY" | npx wrangler secret put GOOGLE_MAPS_API_KEY
+          fi
           # JWT_SECRET chỉ tạo một lần; đổi nó sẽ đăng xuất mọi thiết bị.
           if ! npx wrangler secret list | grep -q '"JWT_SECRET"'; then
             openssl rand -hex 48 | npx wrangler secret put JWT_SECRET

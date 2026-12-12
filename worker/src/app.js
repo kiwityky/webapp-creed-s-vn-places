@@ -13,7 +13,7 @@ import { tileRoutes } from './routes/tiles.js';
 
 /**
  * Build the Hono app. Options (tests): fetchImpl, geocodeIntervalMs, geocodeCache.
- * Bindings (env): DB (D1), PHOTOS (R2), ASSETS (static assets), APP_PASSWORD, JWT_SECRET (secrets).
+ * Bindings (env): DB (D1), PHOTOS (R2), ASSETS (static assets), APP_PASSWORD, JWT_SECRET, GOOGLE_MAPS_API_KEY (optional) (secrets).
  */
 export function createApp(opts = {}) {
   const geocoder = createGeocoder({
@@ -28,11 +28,22 @@ export function createApp(opts = {}) {
     secureHeaders({
       contentSecurityPolicy: {
         defaultSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-        scriptSrc: ["'self'"],
-        connectSrc: ["'self'", 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
-        fontSrc: ["'self'", 'data:'],
+        // Google Maps JS API (https://developers.google.com/maps/documentation/javascript/content-security-policy)
+        imgSrc: [
+          "'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org', 'https://unpkg.com',
+          'https://*.googleapis.com', 'https://*.gstatic.com', '*.google.com', '*.googleusercontent.com',
+        ],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com', 'https://fonts.googleapis.com'],
+        scriptSrc: [
+          "'self'", 'https://*.googleapis.com', 'https://*.gstatic.com', '*.google.com', 'https://*.ggpht.com',
+          '*.googleusercontent.com', "'unsafe-eval'", 'blob:',
+        ],
+        connectSrc: [
+          "'self'", 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org',
+          'https://*.googleapis.com', '*.google.com', 'https://*.gstatic.com', 'data:', 'blob:',
+        ],
+        fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+        frameSrc: ['*.google.com'],
         workerSrc: ["'self'", 'blob:'],
         baseUri: ["'self'"],
         formAction: ["'self'"],
@@ -52,6 +63,10 @@ export function createApp(opts = {}) {
   app.get('/api/health', (c) => c.json({ ok: true }));
   app.route('/api/auth', authRoutes());
   app.use('/api/*', requireAuth);
+  app.get('/api/config', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ google_maps_key: (c.env && c.env.GOOGLE_MAPS_API_KEY) || null });
+  });
   app.route('/api/categories', categoryRoutes());
   app.route('/api', placeRoutes());
   app.route('/api', backupRoutes());

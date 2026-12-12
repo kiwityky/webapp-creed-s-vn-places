@@ -164,6 +164,7 @@ export const api = {
   // Dữ liệu tham chiếu
   provinces: () => get('/provinces'),
   tags: () => get('/tags'),
+  config: () => get('/config'),
 
   // Danh mục
   categories: () => get('/categories'),
