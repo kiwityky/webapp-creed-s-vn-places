@@ -192,7 +192,7 @@ export default function PlacesMapGoogle({ google, places, focusPlace, onOpen, us
     } else if (pts.length > 1) {
       const b = new gm.LatLngBounds();
       pts.forEach((pt) => b.extend(pt));
-      map.fitBounds(b, { top: 80, left: 40, right: 40, bottom: 40 });
+      map.fitBounds(b, { top: 150, left: 40, right: 40, bottom: 40 });
       gm.event.addListenerOnce(map, 'idle', () => {
         if (map.getZoom() > 16) map.setZoom(16);
       });
@@ -246,10 +246,10 @@ export default function PlacesMapGoogle({ google, places, focusPlace, onOpen, us
         map,
         center: pos,
         radius: radiusKm * 1000,
-        strokeColor: '#1e88e5',
+        strokeColor: '#1f4fa8',
         strokeOpacity: 0.9,
         strokeWeight: 1.5,
-        fillColor: '#1e88e5',
+        fillColor: '#1f4fa8',
         fillOpacity: 0.06,
         clickable: false,
       });

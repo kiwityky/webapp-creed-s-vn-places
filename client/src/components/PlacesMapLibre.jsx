@@ -7,13 +7,14 @@ import { circlePolygon, createLibreMap, EMPTY_FC, popupOffset, VN_CENTER_LNGLAT,
 const SRC = 'places';
 const USER_AREA = 'user-area';
 const USER_DOT = 'user-dot';
-const FIT_PADDING = { top: 80, left: 40, right: 40, bottom: 40 };
+// top lớn: chừa chỗ cho ô tìm kiếm và bộ lọc nổi trên điện thoại
+const FIT_PADDING = { top: 150, left: 40, right: 40, bottom: 40 };
 
 function safePadding(map) {
   // fitBounds báo lỗi nếu padding lớn hơn khung bản đồ
   const c = map.getContainer();
   const w = c.clientWidth, h = c.clientHeight;
-  if (w > 120 && h > 160) return FIT_PADDING;
+  if (w > 120 && h > 230) return FIT_PADDING;
   return 10;
 }
 
@@ -42,7 +43,7 @@ export default function PlacesMapLibre({ maplibregl, places, focusPlace, onOpen,
 
   // Tạo bản đồ
   useEffect(() => {
-    const map = createLibreMap(maplibregl, elRef.current, { center: VN_CENTER_LNGLAT, zoom: VN_ZOOM });
+    const map = createLibreMap(maplibregl, elRef.current, { center: VN_CENTER_LNGLAT, zoom: VN_ZOOM, navPosition: 'bottom-right' });
     mapRef.current = map;
 
     map.on('load', () => {
@@ -55,20 +56,20 @@ export default function PlacesMapLibre({ maplibregl, places, focusPlace, onOpen,
         id: 'user-area-fill',
         type: 'fill',
         source: USER_AREA,
-        paint: { 'fill-color': '#1e88e5', 'fill-opacity': 0.06 },
+        paint: { 'fill-color': '#1f4fa8', 'fill-opacity': 0.06 },
       });
       map.addLayer({
         id: 'user-area-line',
         type: 'line',
         source: USER_AREA,
-        paint: { 'line-color': '#1e88e5', 'line-width': 1.5, 'line-dasharray': [4, 4] },
+        paint: { 'line-color': '#1f4fa8', 'line-width': 1.5, 'line-dasharray': [4, 4] },
       });
       map.addSource(USER_DOT, { type: 'geojson', data: EMPTY_FC });
       map.addLayer({
         id: 'user-dot',
         type: 'circle',
         source: USER_DOT,
-        paint: { 'circle-radius': 8, 'circle-color': '#1e88e5', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 },
+        paint: { 'circle-radius': 8, 'circle-color': '#1f4fa8', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 },
       });
       setLoaded(true);
     });

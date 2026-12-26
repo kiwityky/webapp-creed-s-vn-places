@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { MapContainer, TileLayer, Circle, CircleMarker, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, ZoomControl, useMap } from 'react-leaflet';
 import L, { categoryIcon, TILE_ATTR, TILE_URL, VN_CENTER, VN_ZOOM } from '../lib/leaflet.js';
 import { hasCoords } from '../utils/format.js';
 import { popupContent } from '../lib/mapPopup.js';
@@ -52,7 +52,12 @@ function ClusterLayer({ places, focusId, onOpen, fitKey, fallbackCenter }) {
         keyboard: true,
         riseOnHover: true,
       });
-      m.bindPopup(() => popupContent(p, (id) => openRef.current(id)), { closeButton: true, autoPanPadding: [24, 24] });
+      m.bindPopup(() => popupContent(p, (id) => openRef.current(id)), {
+        closeButton: true,
+        // chừa chỗ cho ô tìm kiếm và bảng lọc nổi trên điện thoại
+        autoPanPaddingTopLeft: [24, 230],
+        autoPanPaddingBottomRight: [24, 24],
+      });
       markersRef.current.set(Number(p.id), m);
       markers.push(m);
     });
@@ -68,7 +73,7 @@ function ClusterLayer({ places, focusId, onOpen, fitKey, fallbackCenter }) {
     if (pts.length === 1) {
       map.setView(pts[0], 15, { animate: true });
     } else if (pts.length > 1) {
-      map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 40], maxZoom: 16, animate: true });
+      map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 150], paddingBottomRight: [40, 40], maxZoom: 16, animate: true });
     } else if (fallbackCenter) {
       map.setView([fallbackCenter.lat, fallbackCenter.lng], fallbackCenter.zoom || 10, { animate: true });
     } else {
@@ -121,8 +126,9 @@ export default function PlacesMapOsm({ places, focusPlace, onOpen, userLocation,
   }, [places, focusPlace]);
 
   return (
-    <MapContainer center={VN_CENTER} zoom={VN_ZOOM} className="map" zoomControl worldCopyJump={false} preferCanvas={false}>
+    <MapContainer center={VN_CENTER} zoom={VN_ZOOM} className="map" zoomControl={false} worldCopyJump={false} preferCanvas={false}>
       <TileLayer url={TILE_URL} attribution={TILE_ATTR} maxZoom={19} />
+      <ZoomControl position="bottomright" zoomInTitle="Phóng to" zoomOutTitle="Thu nhỏ" />
       <AutoResize />
       {userLocation && (
         <>
@@ -130,14 +136,14 @@ export default function PlacesMapOsm({ places, focusPlace, onOpen, userLocation,
             <Circle
               center={[userLocation.lat, userLocation.lng]}
               radius={radiusKm * 1000}
-              pathOptions={{ color: '#1e88e5', weight: 1.5, fillOpacity: 0.06, dashArray: '6 6' }}
+              pathOptions={{ color: '#1f4fa8', weight: 1.5, fillOpacity: 0.06, dashArray: '6 6' }}
               interactive={false}
             />
           ) : null}
           <CircleMarker
             center={[userLocation.lat, userLocation.lng]}
             radius={8}
-            pathOptions={{ color: '#fff', weight: 3, fillColor: '#1e88e5', fillOpacity: 1 }}
+            pathOptions={{ color: '#fff', weight: 3, fillColor: '#1f4fa8', fillOpacity: 1 }}
           />
         </>
       )}

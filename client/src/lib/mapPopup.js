@@ -27,7 +27,7 @@ export function popupContent(place, onOpen) {
   const link = document.createElement('a');
   link.href = `/places/${place.id}`;
   link.className = 'map-popup__link';
-  link.textContent = 'Xem chi tiết →';
+  link.textContent = 'Xem chi tiết';
   link.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();

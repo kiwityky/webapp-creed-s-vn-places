@@ -100,7 +100,7 @@ function applyVietnameseLabels(map) {
  * Tạo bản đồ MapLibre với style OpenFreeMap qua proxy.
  * opts: { center: [lng, lat], zoom, interactive?, navigation? (true) }
  */
-export function createLibreMap(maplibregl, container, { center = VN_CENTER_LNGLAT, zoom = VN_ZOOM, navigation = true, ...rest } = {}) {
+export function createLibreMap(maplibregl, container, { center = VN_CENTER_LNGLAT, zoom = VN_ZOOM, navigation = true, navPosition = 'top-left', ...rest } = {}) {
   const map = new maplibregl.Map({
     container,
     style: `${window.location.origin}${STYLE_PATH}`,
@@ -125,7 +125,7 @@ export function createLibreMap(maplibregl, container, { center = VN_CENTER_LNGLA
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  if (navigation) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+  if (navigation) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), navPosition);
 
   let styleLoaded = false;
   const timer = setTimeout(() => {

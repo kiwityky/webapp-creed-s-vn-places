@@ -17,6 +17,19 @@ Web app **một người dùng** lưu địa điểm yêu thích ở Việt Nam 
 - Đã cân nhắc Supabase + Vercel nhưng loại vì dự án free tự tạm dừng sau 7 ngày không dùng.
 - Anh Dũng tự đẩy mã lên GitHub.
 
+## Quyết định 2026-12-12: Google Maps
+- Bản đồ dùng **Google Maps JavaScript API + Places autocomplete** (lý do: anh thấy bản đồ OSM xấu, mạng của anh không vào được tile.openstreetmap.org).
+- Khoá là secret Worker `GOOGLE_MAPS_API_KEY` (Express: biến môi trường cùng tên), client lấy qua `GET /api/config` (cần đăng nhập) → `{ google_maps_key }`. Khoá trình duyệt, giới hạn theo HTTP referrer.
+- Không có khoá → fallback bản đồ Leaflet/OSM qua proxy `/tiles` của Worker.
+- CSP (client/public/_headers, worker secureHeaders, server helmet) đã thêm các nguồn Google theo hướng dẫn CSP của Google Maps (`'unsafe-eval'`, `blob:`, `*.googleapis.com`, `*.gstatic.com`, `*.google.com`…).
+- GitHub Actions: secret tuỳ chọn `GOOGLE_MAPS_API_KEY` → `wrangler secret put` nếu có.
+
+## Giao diện (chỉnh lại 2026-12-26)
+- Màu thao tác `--brand` là xanh biển tên phố; **đỏ chỉ dành cho logo, ghim chọn vị trí và thao tác xoá** để không nhầm Lưu với Xoá.
+- Phông Be Vietnam Pro tự phục vụ trong `client/src/fonts/` (chạy được khi offline).
+- Điện thoại: không có thanh trên; nút Thêm nằm giữa thanh dưới; trang bản đồ có ô tìm kiếm và bộ lọc nổi (cùng `ListPage`, chỉ khác CSS `.app--map`).
+- Chi tiết: mỗi thông tin chỉ hiện một lần; ghi chú nằm ngay dưới nút thao tác; nút không dùng được thì ẩn.
+
 ## Kiến trúc
 ```
 vn-places/
