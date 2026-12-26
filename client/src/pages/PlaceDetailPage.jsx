@@ -22,6 +22,17 @@ import {
   telHref,
 } from '../utils/format.js';
 
+function InfoRow({ icon, label, children }) {
+  return (
+    <div className="info-list__row">
+      <dt>
+        <Icon name={icon} title={label} />
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
 export default function PlaceDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -100,7 +111,7 @@ export default function PlaceDetailPage() {
     return (
       <div className="detail">
         <PageHeader title="Chi tiết" onBack={goBack} />
-        <EmptyState icon="😕" title={error?.status === 404 ? 'Không tìm thấy địa điểm' : 'Không tải được địa điểm'}>
+        <EmptyState icon="alert" title={error?.status === 404 ? 'Không tìm thấy địa điểm' : 'Không tải được địa điểm'}>
           <p>{error?.message}</p>
           <Link to="/" className="btn btn--secondary">
             Về danh sách
@@ -119,110 +130,70 @@ export default function PlaceDetailPage() {
   return (
     <div className="detail" style={{ '--cat': cat?.color || '#78909c' }}>
       <PageHeader
-        title={place.name}
         onBack={goBack}
         actions={
-          <>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => navigate(`/places/${place.id}/edit`)}
-              disabled={!online}
-              aria-label="Sửa"
-              title="Sửa"
-            >
-              <Icon name="edit" />
-            </button>
-            <button
-              type="button"
-              className="icon-btn icon-btn--danger"
-              onClick={() => setConfirmDelete(true)}
-              disabled={!online}
-              aria-label="Xoá"
-              title="Xoá"
-            >
-              <Icon name="trash" />
-            </button>
-          </>
+          <button
+            type="button"
+            className="btn btn--tonal"
+            onClick={() => navigate(`/places/${place.id}/edit`)}
+            disabled={!online}
+          >
+            <Icon name="edit" size={18} /> Sửa
+          </button>
         }
       />
 
-      <div className="detail__content">
-        {photos.length > 0 && (
-          <div className={`gallery gallery--${Math.min(photos.length, 3)}`}>
-            {photos.map((ph, i) => (
-              <button
-                type="button"
-                key={ph.id}
-                className="gallery__item"
-                onClick={() => setLightbox(i)}
-                aria-label={`Xem ảnh ${i + 1}`}
-              >
-                <img src={ph.thumb_url || ph.url} alt="" loading="lazy" decoding="async" />
-              </button>
-            ))}
-          </div>
-        )}
+      {photos.length > 0 && (
+        <div className="gallery">
+          {photos.map((ph, i) => (
+            <button
+              type="button"
+              key={ph.id}
+              className="gallery__item"
+              onClick={() => setLightbox(i)}
+              aria-label={`Xem ảnh ${i + 1}`}
+            >
+              <img src={i === 0 ? ph.url : ph.thumb_url || ph.url} alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      )}
 
+      <div className="detail__content">
         <div className="detail__head">
-          <span className="cat-badge">
-            <CategoryDot category={cat} size="sm" />
-            {cat?.name || 'Không rõ danh mục'}
-          </span>
-          {place.distance_km != null && <span className="detail__dist">Cách {formatDistance(place.distance_km)}</span>}
-          <h2 className="detail__name">{place.name}</h2>
-          {(place.address || prov) && (
-            <p className="detail__addr">
-              {place.address}
-              {prov && !(place.address || '').includes(prov) ? (place.address ? ` · ${prov}` : prov) : ''}
-            </p>
-          )}
+          <h1 className="detail__name">{place.name}</h1>
+          <div className="detail__facts">
+            <span className="cat-badge">
+              <CategoryDot category={cat} size="sm" />
+              {cat?.name || 'Không rõ danh mục'}
+            </span>
+            {prov && <span className="plate">{prov}</span>}
+            {place.distance_km != null && <span className="detail__dist">Cách {formatDistance(place.distance_km)}</span>}
+          </div>
         </div>
 
         <div className="action-row">
-          <a className="action" href={directionsUrl(place)} target="_blank" rel="noopener noreferrer">
-            <span className="action__icon action__icon--primary">
-              <Icon name="directions" />
-            </span>
-            Chỉ đường
+          <a className="btn btn--primary" href={directionsUrl(place)} target="_blank" rel="noopener noreferrer">
+            <Icon name="directions" /> Chỉ đường
           </a>
-          {place.phone ? (
-            <a className="action" href={telHref(place.phone)}>
-              <span className="action__icon">
-                <Icon name="phone" />
-              </span>
-              Gọi
+          {place.phone && (
+            <a className="btn btn--tonal" href={telHref(place.phone)}>
+              <Icon name="phone" size={18} /> Gọi
             </a>
-          ) : (
-            <span className="action is-disabled" aria-disabled="true">
-              <span className="action__icon">
-                <Icon name="phone" />
-              </span>
-              Gọi
-            </span>
           )}
-          {site ? (
-            <a className="action" href={site} target="_blank" rel="noopener noreferrer">
-              <span className="action__icon">
-                <Icon name="globe" />
-              </span>
-              {fb ? 'Facebook' : 'Website'}
+          {site && (
+            <a className="btn btn--tonal" href={site} target="_blank" rel="noopener noreferrer">
+              <Icon name="globe" size={18} /> {fb ? 'Facebook' : 'Website'}
             </a>
-          ) : (
-            <span className="action is-disabled" aria-disabled="true">
-              <span className="action__icon">
-                <Icon name="globe" />
-              </span>
-              Website
-            </span>
           )}
-          <button type="button" className="action" onClick={onCopy} disabled={!place.address}>
-            <span className="action__icon">
-              <Icon name="copy" />
-            </span>
-            Chép địa chỉ
-          </button>
         </div>
+
+        {place.notes && (
+          <section className="note">
+            <h2 className="note__title">Ghi chú</h2>
+            <p className="pre break">{place.notes}</p>
+          </section>
+        )}
 
         {!isDesktop && hasCoords(place) && (
           <div className="detail__minimap">
@@ -242,58 +213,43 @@ export default function PlaceDetailPage() {
 
         <dl className="info-list">
           {place.address && (
-            <div className="info-list__row">
-              <dt><Icon name="pin" size={18} /> Địa chỉ</dt>
-              <dd>{place.address}</dd>
-            </div>
-          )}
-          {prov && (
-            <div className="info-list__row">
-              <dt><Icon name="map" size={18} /> Tỉnh/thành</dt>
-              <dd>{prov}</dd>
-            </div>
-          )}
-          {place.phone && (
-            <div className="info-list__row">
-              <dt><Icon name="phone" size={18} /> Điện thoại</dt>
-              <dd><a href={telHref(place.phone)}>{place.phone}</a></dd>
-            </div>
-          )}
-          {place.website && (
-            <div className="info-list__row">
-              <dt><Icon name="globe" size={18} /> {fb ? 'Facebook' : 'Website'}</dt>
-              <dd className="break"><a href={site} target="_blank" rel="noopener noreferrer">{place.website}</a></dd>
-            </div>
+            <InfoRow icon="pin" label="Địa chỉ">
+              {place.address}
+              <button type="button" className="icon-btn" onClick={onCopy} aria-label="Chép địa chỉ" title="Chép địa chỉ">
+                <Icon name="copy" size={18} />
+              </button>
+            </InfoRow>
           )}
           {place.opening_hours && (
-            <div className="info-list__row">
-              <dt><Icon name="clock" size={18} /> Giờ mở cửa</dt>
-              <dd className="pre">{place.opening_hours}</dd>
-            </div>
+            <InfoRow icon="clock" label="Giờ mở cửa">
+              <span className="pre">{place.opening_hours}</span>
+            </InfoRow>
+          )}
+          {place.phone && (
+            <InfoRow icon="phone" label="Điện thoại">
+              <a href={telHref(place.phone)}>{place.phone}</a>
+            </InfoRow>
+          )}
+          {place.website && (
+            <InfoRow icon="globe" label={fb ? 'Facebook' : 'Website'}>
+              <a href={site} target="_blank" rel="noopener noreferrer">{place.website}</a>
+            </InfoRow>
           )}
           {place.tags && place.tags.length > 0 && (
-            <div className="info-list__row">
-              <dt><Icon name="tag" size={18} /> Tag</dt>
-              <dd className="tags-dd">
+            <InfoRow icon="tag" label="Tag">
+              <span className="tags-dd">
                 {place.tags.map((t) => (
                   <span className="tag" key={t}>#{t}</span>
                 ))}
-              </dd>
-            </div>
-          )}
-          {place.notes && (
-            <div className="info-list__row info-list__row--block">
-              <dt><Icon name="note" size={18} /> Ghi chú</dt>
-              <dd className="pre">{place.notes}</dd>
-            </div>
+              </span>
+            </InfoRow>
           )}
           {hasCoords(place) && (
-            <div className="info-list__row">
-              <dt><Icon name="locate" size={18} /> Toạ độ</dt>
-              <dd className="mono">
+            <InfoRow icon="locate" label="Toạ độ">
+              <span className="mono">
                 {Number(place.lat).toFixed(6)}, {Number(place.lng).toFixed(6)}
-              </dd>
-            </div>
+              </span>
+            </InfoRow>
           )}
         </dl>
 
@@ -302,19 +258,14 @@ export default function PlaceDetailPage() {
           {place.updated_at && place.updated_at !== place.created_at ? ` · Cập nhật ${formatDate(place.updated_at)}` : ''}
         </p>
 
-        <div className="detail__footer-actions">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => navigate(`/places/${place.id}/edit`)}
-            disabled={!online}
-          >
-            <Icon name="edit" size={18} /> Sửa
-          </button>
-          <button type="button" className="btn btn--danger-ghost" onClick={() => setConfirmDelete(true)} disabled={!online}>
-            <Icon name="trash" size={18} /> Xoá
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn--danger-ghost detail__delete"
+          onClick={() => setConfirmDelete(true)}
+          disabled={!online}
+        >
+          <Icon name="trash" size={18} /> Xoá địa điểm
+        </button>
       </div>
 
       {lightbox >= 0 && (

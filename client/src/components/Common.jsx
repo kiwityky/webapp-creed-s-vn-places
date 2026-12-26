@@ -9,10 +9,10 @@ export function Spinner({ label = 'Đang tải…', inline = false }) {
   );
 }
 
-export function EmptyState({ icon = '📍', title, children }) {
+export function EmptyState({ icon = 'pin', title, children }) {
   return (
     <div className="empty">
-      <div className="empty__icon" aria-hidden="true">{icon}</div>
+      <div className="empty__icon"><Icon name={icon} size={30} /></div>
       {title && <p className="empty__title">{title}</p>}
       {children && <div className="empty__body">{children}</div>}
     </div>
@@ -46,7 +46,7 @@ export function PageHeader({ title, onBack, actions, subtitle }) {
         </button>
       )}
       <div className="page-header__titles">
-        <h1 className="page-header__title">{title}</h1>
+        {title && <h1 className="page-header__title">{title}</h1>}
         {subtitle && <div className="page-header__subtitle">{subtitle}</div>}
       </div>
       {actions && <div className="page-header__actions">{actions}</div>}

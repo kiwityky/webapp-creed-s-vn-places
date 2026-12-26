@@ -174,7 +174,7 @@ export default function SettingsPage() {
           <Icon name="logout" size={20} /> Tài khoản
         </h2>
         <div className="btn-row">
-          <button type="button" className="btn btn--danger-ghost" onClick={() => setConfirmLogout(true)}>
+          <button type="button" className="btn btn--secondary" onClick={() => setConfirmLogout(true)}>
             <Icon name="logout" size={18} /> Đăng xuất
           </button>
         </div>

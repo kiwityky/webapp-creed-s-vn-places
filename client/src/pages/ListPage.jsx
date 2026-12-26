@@ -1,11 +1,30 @@
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import Filters from '../components/Filters.jsx';
 import PlaceCard from '../components/PlaceCard.jsx';
-import { EmptyState, Spinner } from '../components/Common.jsx';
+import { EmptyState } from '../components/Common.jsx';
+import Icon from '../components/Icon.jsx';
 import { useApp } from '../context/AppContext.jsx';
 
+function ListSkeleton({ label }) {
+  return (
+    <div className="place-list" role="status" aria-label={label}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="place-card skeleton">
+          <div className="place-card__thumb" />
+          <div className="skeleton__lines">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ListPage() {
-  const { provinces } = useApp();
+  const { provinces, online } = useApp();
+  const navigate = useNavigate();
   const {
     filters,
     setFilter,
@@ -34,9 +53,9 @@ export default function ListPage() {
       />
       <div className="list-page__results">
         {loading && items.length === 0 ? (
-          <Spinner label={filters.near && locating ? 'Đang xác định vị trí của bạn…' : 'Đang tải danh sách…'} />
+          <ListSkeleton label={filters.near && locating ? 'Đang xác định vị trí của bạn…' : 'Đang tải danh sách…'} />
         ) : error ? (
-          <EmptyState icon="⚠️" title="Không tải được danh sách">
+          <EmptyState icon="alert" title="Không tải được danh sách">
             <p>{error}</p>
             <button type="button" className="btn btn--secondary" onClick={reload}>
               Thử lại
@@ -44,14 +63,19 @@ export default function ListPage() {
           </EmptyState>
         ) : items.length === 0 ? (
           hasFilter ? (
-            <EmptyState icon="🔍" title="Không có địa điểm nào khớp bộ lọc">
+            <EmptyState icon="search" title="Không có địa điểm nào khớp bộ lọc">
               {filters.near && <p>Thử tăng bán kính tìm kiếm.</p>}
               <button type="button" className="btn btn--secondary" onClick={resetFilters}>
                 Xoá bộ lọc
               </button>
             </EmptyState>
           ) : (
-            <EmptyState icon="🗺️" title="Chưa có địa điểm nào — bấm + để thêm" />
+            <EmptyState icon="pin" title="Chưa có địa điểm nào">
+              <p>Lưu quán ăn, tiệm sửa chữa hay điểm du lịch đầu tiên của bạn.</p>
+              <button type="button" className="btn btn--primary" onClick={() => navigate('/places/new')} disabled={!online}>
+                <Icon name="plus" size={18} /> Thêm địa điểm
+              </button>
+            </EmptyState>
           )
         ) : (
           <>

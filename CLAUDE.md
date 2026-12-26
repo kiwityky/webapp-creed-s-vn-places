@@ -17,6 +17,12 @@ Web app **một người dùng** lưu địa điểm yêu thích ở Việt Nam 
 - Đã cân nhắc Supabase + Vercel nhưng loại vì dự án free tự tạm dừng sau 7 ngày không dùng.
 - Anh Dũng tự đẩy mã lên GitHub.
 
+## Giao diện (chỉnh lại 2026-12-26)
+- Màu thao tác `--brand` là xanh biển tên phố; **đỏ chỉ dành cho logo, ghim chọn vị trí và thao tác xoá** để không nhầm Lưu với Xoá.
+- Phông Be Vietnam Pro tự phục vụ trong `client/src/fonts/` (chạy được khi offline).
+- Điện thoại: không có thanh trên; nút Thêm nằm giữa thanh dưới; trang bản đồ có ô tìm kiếm và bộ lọc nổi (cùng `ListPage`, chỉ khác CSS `.app--map`).
+- Chi tiết: mỗi thông tin chỉ hiện một lần; ghi chú nằm ngay dưới nút thao tác; nút không dùng được thì ẩn.
+
 ## Kiến trúc
 ```
 vn-places/

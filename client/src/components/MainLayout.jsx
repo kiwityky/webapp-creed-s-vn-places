@@ -199,7 +199,6 @@ export default function MainLayout() {
 
   const mode = isList ? (isMapView ? 'map' : 'list') : isDetail ? 'detail' : isForm ? 'form' : 'page';
   const showBottomNav = isList || isPage;
-  const showFab = isList && online;
 
   return (
     <div className={`app app--${mode}${showBottomNav ? ' has-bottom-nav' : ''}`}>
@@ -258,12 +257,6 @@ export default function MainLayout() {
         </section>
       </main>
 
-      {showFab && (
-        <button type="button" className="fab" onClick={() => navigate('/places/new')} aria-label="Thêm địa điểm">
-          <Icon name="plus" size={28} strokeWidth={2.5} />
-        </button>
-      )}
-
       {showBottomNav && (
         <nav className="bottom-nav" aria-label="Điều hướng">
           <NavLink to="/" end className="bottom-nav__item">
@@ -274,6 +267,17 @@ export default function MainLayout() {
             <Icon name="map" size={22} />
             <span>Bản đồ</span>
           </NavLink>
+          <button
+            type="button"
+            className="bottom-nav__item bottom-nav__add"
+            onClick={() => navigate('/places/new')}
+            disabled={!online}
+            aria-label="Thêm địa điểm"
+          >
+            <span className="bottom-nav__plus">
+              <Icon name="plus" size={26} strokeWidth={2.5} />
+            </span>
+          </button>
           <NavLink to="/categories" className="bottom-nav__item">
             <Icon name="folder" size={22} />
             <span>Danh mục</span>

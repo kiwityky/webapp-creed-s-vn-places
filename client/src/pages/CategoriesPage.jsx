@@ -19,7 +19,7 @@ const COLOR_PRESETS = [
   '#43a047', '#7cb342', '#fdd835', '#ffb300', '#fb8c00', '#f4511e', '#6d4c41', '#546e7a',
 ];
 
-function CategoryEditor({ open, initial, onClose, onSaved }) {
+function CategoryEditor({ open, initial, onClose, onSaved, onDelete }) {
   const toast = useToast();
   const [name, setName] = useState(initial?.name || '');
   const [icon, setIcon] = useState(initial?.icon || '📍');
@@ -138,6 +138,11 @@ function CategoryEditor({ open, initial, onClose, onSaved }) {
             {error}
           </p>
         )}
+        {initial?.id && (
+          <button type="button" className="btn btn--danger-ghost" onClick={onDelete} disabled={busy}>
+            <Icon name="trash" size={18} /> Xoá danh mục
+          </button>
+        )}
         <button type="submit" hidden />
       </form>
     </Modal>
@@ -218,7 +223,7 @@ export default function CategoriesPage() {
       {!refLoaded && categories.length === 0 ? (
         <Spinner />
       ) : categories.length === 0 ? (
-        <EmptyState icon="🗂️" title="Chưa có danh mục nào" />
+        <EmptyState icon="folder" title="Chưa có danh mục nào" />
       ) : (
         <ul className={`cat-list${reordering ? ' is-busy' : ''}`}>
           {categories.map((c, i) => (
@@ -250,15 +255,6 @@ export default function CategoriesPage() {
                 <button type="button" className="icon-btn" onClick={() => setEditing(c)} disabled={!online} aria-label={`Sửa ${c.name}`}>
                   <Icon name="edit" />
                 </button>
-                <button
-                  type="button"
-                  className="icon-btn icon-btn--danger"
-                  onClick={() => askDelete(c)}
-                  disabled={!online}
-                  aria-label={`Xoá ${c.name}`}
-                >
-                  <Icon name="trash" />
-                </button>
               </div>
             </li>
           ))}
@@ -271,6 +267,10 @@ export default function CategoriesPage() {
           open
           initial={editing}
           onClose={() => setEditing(null)}
+          onDelete={() => {
+            setEditing(null);
+            askDelete(editing);
+          }}
           onSaved={() => {
             setEditing(null);
             reload();

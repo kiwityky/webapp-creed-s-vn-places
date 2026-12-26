@@ -1,76 +1,59 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
 import { useApp } from '../context/AppContext.jsx';
+import { provinceName } from '../utils/format.js';
 
 export const RADII = [2, 5, 10, 25, 50];
 
 export default function Filters({ filters, setFilter, resetFilters, locating, total, loading }) {
   const { categories, provinces, tags } = useApp();
-  const [showMore, setShowMore] = useState(() => !!(filters.province_code || filters.tag));
+  const [showMore, setShowMore] = useState(false);
 
-  const activeCount =
-    (filters.q ? 1 : 0) +
-    (filters.category_id ? 1 : 0) +
-    (filters.province_code ? 1 : 0) +
-    (filters.tag ? 1 : 0) +
-    (filters.near ? 1 : 0);
+  const moreCount = (filters.province_code ? 1 : 0) + (filters.tag ? 1 : 0);
+  const activeCount = (filters.q ? 1 : 0) + (filters.category_id ? 1 : 0) + (filters.near ? 1 : 0) + moreCount;
 
   return (
     <div className="filters">
-      <div className="search">
-        <Icon name="search" className="search__icon" />
-        <input
-          type="search"
-          className="search__input"
-          placeholder="Tìm tên, địa chỉ, ghi chú, tag…"
-          value={filters.q}
-          onChange={(e) => setFilter('q', e.target.value)}
-          aria-label="Tìm kiếm"
-          enterKeyHint="search"
-          autoComplete="off"
-        />
-        {filters.q && (
-          <button type="button" className="search__clear" onClick={() => setFilter('q', '')} aria-label="Xoá từ khoá">
-            <Icon name="close" size={18} />
-          </button>
-        )}
-      </div>
-
-      <div className="chips" role="group" aria-label="Danh mục">
-        <button
-          type="button"
-          className={`chip${!filters.category_id ? ' is-active' : ''}`}
-          onClick={() => setFilter('category_id', '')}
-          aria-pressed={!filters.category_id}
-        >
-          Tất cả
-        </button>
-        {categories.map((c) => {
-          const active = String(filters.category_id) === String(c.id);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={`chip chip--cat${active ? ' is-active' : ''}`}
-              style={{ '--cat': c.color }}
-              onClick={() => setFilter('category_id', active ? '' : String(c.id))}
-              aria-pressed={active}
-            >
-              <span aria-hidden="true">{c.icon}</span> {c.name}
-              {typeof c.place_count === 'number' && <span className="chip__count">{c.place_count}</span>}
+      <div className="filters__bar">
+        <img src="/favicon.svg" className="filters__logo" alt="Địa điểm của tôi" width="40" height="40" />
+        <div className="search">
+          <Icon name="search" className="search__icon" />
+          <input
+            type="search"
+            className="search__input"
+            placeholder="Tìm tên, địa chỉ, ghi chú, tag…"
+            value={filters.q}
+            onChange={(e) => setFilter('q', e.target.value)}
+            aria-label="Tìm kiếm"
+            enterKeyHint="search"
+            autoComplete="off"
+          />
+          {filters.q && (
+            <button type="button" className="search__clear" onClick={() => setFilter('q', '')} aria-label="Xoá từ khoá">
+              <Icon name="close" size={18} />
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
 
-      <div className="filters__row">
+      <div className="chips">
         <button
           type="button"
-          className={`toggle-btn${filters.near ? ' is-active' : ''}`}
+          className={`chip${showMore || moreCount ? ' is-active' : ''}`}
+          onClick={() => setShowMore((s) => !s)}
+          aria-expanded={showMore}
+        >
+          <Icon name="filter" size={16} />
+          <span className="chip__label">Lọc thêm</span>
+          {moreCount > 0 && <span className="badge">{moreCount}</span>}
+        </button>
+        <button
+          type="button"
+          className={`chip${filters.near ? ' is-active' : ''}`}
           onClick={() => setFilter('near', !filters.near)}
           aria-pressed={filters.near}
         >
-          {locating ? <span className="spinner spinner--sm" /> : <Icon name="near" size={18} />}
+          {locating ? <span className="spinner spinner--sm" /> : <Icon name="near" size={16} />}
           Gần tôi
         </button>
         {filters.near && (
@@ -87,17 +70,32 @@ export default function Filters({ filters, setFilter, resetFilters, locating, to
             ))}
           </select>
         )}
-        <button
-          type="button"
-          className={`toggle-btn${showMore ? ' is-open' : ''}`}
-          onClick={() => setShowMore((s) => !s)}
-          aria-expanded={showMore}
-        >
-          <Icon name="filter" size={18} />
-          Lọc thêm
-          {(filters.province_code || filters.tag) && <span className="badge">{(filters.province_code ? 1 : 0) + (filters.tag ? 1 : 0)}</span>}
-        </button>
-
+        <div className="chips__group" role="group" aria-label="Danh mục">
+          <button
+            type="button"
+            className={`chip${!filters.category_id ? ' is-active' : ''}`}
+            onClick={() => setFilter('category_id', '')}
+            aria-pressed={!filters.category_id}
+          >
+            Tất cả
+          </button>
+          {categories.map((c) => {
+            const active = String(filters.category_id) === String(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`chip chip--cat${active ? ' is-active' : ''}`}
+                style={{ '--cat': c.color }}
+                onClick={() => setFilter('category_id', active ? '' : String(c.id))}
+                aria-pressed={active}
+              >
+                <span aria-hidden="true">{c.icon}</span> {c.name}
+                {typeof c.place_count === 'number' && <span className="chip__count">{c.place_count}</span>}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {showMore && (
@@ -134,7 +132,11 @@ export default function Filters({ filters, setFilter, resetFilters, locating, to
 
       <div className="filters__summary">
         <span className="filters__count">
-          {loading ? 'Đang tải…' : `${total} địa điểm`}
+          <span>
+            {loading ? 'Đang tải…' : `${total} địa điểm`}
+            {filters.province_code && ` ở ${provinceName(provinces, filters.province_code)}`}
+            {filters.tag && ` · #${filters.tag}`}
+          </span>
           {activeCount > 0 && (
             <button type="button" className="link-btn" onClick={resetFilters}>
               Xoá lọc ({activeCount})
@@ -151,7 +153,6 @@ export default function Filters({ filters, setFilter, resetFilters, locating, to
           <option value="updated">Mới cập nhật</option>
           <option value="name">Tên A–Z</option>
         </select>
-
       </div>
     </div>
   );

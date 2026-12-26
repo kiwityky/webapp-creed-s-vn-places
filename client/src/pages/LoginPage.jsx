@@ -38,10 +38,12 @@ export default function LoginPage() {
 
   return (
     <div className="login">
-      <form className="login__card" onSubmit={submit} noValidate>
-        <img src="/pwa-192x192.png" alt="" className="login__logo" width="80" height="80" />
+      <header className="login__head">
+        <img src="/pwa-192x192.png" alt="" className="login__logo" width="72" height="72" />
         <h1 className="login__title">Địa điểm của tôi</h1>
         <p className="login__subtitle">Sổ tay cửa hàng, quán ăn, điểm du lịch khắp Việt Nam</p>
+      </header>
+      <form className="login__card" onSubmit={submit} noValidate>
         <label className="field">
           <span className="field__label">Mật khẩu</span>
           <div className="input-group">

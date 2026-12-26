@@ -278,7 +278,7 @@ export default function PlaceFormPage() {
     return (
       <div className="form-page">
         <PageHeader title={title} onBack={cancel} />
-        <EmptyState icon="😕" title="Không tải được địa điểm">
+        <EmptyState icon="alert" title="Không tải được địa điểm">
           <p>{loadError.message}</p>
         </EmptyState>
       </div>
@@ -292,6 +292,7 @@ export default function PlaceFormPage() {
       <PageHeader title={title} onBack={cancel} />
       <form className="form" onSubmit={submit} noValidate>
         <fieldset disabled={saving} className="form__fieldset">
+          <p className="form-hint">Chỉ cần tên và danh mục là lưu được, phần còn lại bổ sung sau.</p>
           <label className="field">
             <span className="field__label">
               Tên địa điểm <span className="req">*</span>
@@ -308,27 +309,27 @@ export default function PlaceFormPage() {
             {errors.name && <span className="field__error">{errors.name}</span>}
           </label>
 
-          <label className="field">
-            <span className="field__label">
+          <div className="field">
+            <span className="field__label" id="category-label">
               Danh mục <span className="req">*</span>
             </span>
-            <select
-              className="select"
-              value={form.category_id}
-              onChange={(e) => set('category_id', e.target.value)}
-              aria-invalid={!!errors.category_id}
-            >
-              <option value="" disabled>
-                — Chọn danh mục —
-              </option>
+            <div className="cat-picks" role="radiogroup" aria-labelledby="category-label" aria-invalid={!!errors.category_id}>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.icon} {c.name}
-                </option>
+                <label key={c.id} className="chip chip--cat cat-pick" style={{ '--cat': c.color }}>
+                  <input
+                    type="radio"
+                    name="category"
+                    className="sr-only"
+                    value={c.id}
+                    checked={form.category_id === String(c.id)}
+                    onChange={(e) => set('category_id', e.target.value)}
+                  />
+                  <span aria-hidden="true">{c.icon}</span> {c.name}
+                </label>
               ))}
-            </select>
+            </div>
             {errors.category_id && <span className="field__error">{errors.category_id}</span>}
-          </label>
+          </div>
 
           <div className="field">
             <label className="field__label" htmlFor="tag-input">
