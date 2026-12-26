@@ -17,12 +17,6 @@ Web app **một người dùng** lưu địa điểm yêu thích ở Việt Nam 
 - Đã cân nhắc Supabase + Vercel nhưng loại vì dự án free tự tạm dừng sau 7 ngày không dùng.
 - Anh Dũng tự đẩy mã lên GitHub.
 
-## Giao diện (chỉnh lại 2026-12-26)
-- Màu thao tác `--brand` là xanh biển tên phố; **đỏ chỉ dành cho logo, ghim chọn vị trí và thao tác xoá** để không nhầm Lưu với Xoá.
-- Phông Be Vietnam Pro tự phục vụ trong `client/src/fonts/` (chạy được khi offline).
-- Điện thoại: không có thanh trên; nút Thêm nằm giữa thanh dưới; trang bản đồ có ô tìm kiếm và bộ lọc nổi (cùng `ListPage`, chỉ khác CSS `.app--map`).
-- Chi tiết: mỗi thông tin chỉ hiện một lần; ghi chú nằm ngay dưới nút thao tác; nút không dùng được thì ẩn.
-
 ## Kiến trúc
 ```
 vn-places/
@@ -32,7 +26,7 @@ vn-places/
 │   ├── wrangler.jsonc     # assets ../client/dist (SPA), run_worker_first /api/* /uploads/*; database_id cần thay
 │   ├── migrations/        # schema D1 + seed danh mục + bảng login_attempts
 │   ├── src/               # app.js, routes/ (auth, categories, places, backup, misc, uploads), lib/
-│   └── test/              # vitest + @cloudflare/vitest-pool-workers (37 test)
+│   └── test/              # vitest + @cloudflare/vitest-pool-workers
 ├── server/                # (dự phòng) Node 22, Express 5, better-sqlite3, sharp, multer (CommonJS)
 │   ├── src/index.js       # entry; thoát nếu thiếu APP_PASSWORD
 │   ├── src/app.js         # createApp(opts) — dùng được trong test (DATA_DIR tạm, fetch giả)
@@ -82,6 +76,13 @@ docker compose up -d --build                # http://localhost:3000
 - Chưa kiểm chứng: `docker build` (môi trường tạo mã không có Docker), tile OSM và Nominatim thật (bị chặn mạng trong môi trường tạo mã).
 
 - 2026-10-24 (sau): chuyển sang Cloudflare. Worker 37/37 test pass, `wrangler deploy --dry-run` OK, chạy thử `wrangler dev` + trình duyệt: đăng nhập, thêm địa điểm, tải ảnh (ra 1600×1067 + thumb) OK. Chưa deploy thật (anh tự tạo tài khoản Cloudflare và chạy theo README).
+- 2026-12-12: thêm `GET /api/config` (khoá Google Maps), CSP cho Google Maps, secret tuỳ chọn trong workflow. Worker 44/44, server 31/31 test pass.
 
 ## Ý tưởng tiếp theo
 Nhập địa điểm từ link Google Maps; chia sẻ một địa điểm; đồng bộ sao lưu tự động lên Google Drive/S3.
+
+## Quyết định 2026-12-12 (sau): bản đồ vector MapLibre
+- Google Cloud báo "Maps Platform unavailable in this region" cho tài khoản thanh toán của anh → không có Google key. Anh chọn bản đồ vector miễn phí.
+- Thứ tự bản đồ trong wrapper (`PlacesMap`, `LocationPicker`, `MiniMap`): Google (nếu có key) > **MapLibre GL + OpenFreeMap "liberty"** > Leaflet raster.
+- Mọi request bản đồ vector đi qua proxy cùng origin `/ofm/*` → `tiles.openfreemap.org` (worker/src/routes/ofm.js, server/src/lib/ofm.js), JSON được viết lại URL về `/ofm`. Raster fallback qua `/tiles/*`. Cả hai cần đăng nhập.
+- maplibre-gl tải lazy (chunk riêng). Nhãn ưu tiên `name:vi`.

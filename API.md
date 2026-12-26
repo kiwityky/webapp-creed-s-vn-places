@@ -51,5 +51,6 @@ Place:
 
 ## Tiện ích
 - `GET /api/health` → `{ ok: true }`
+- `GET /api/config` (cần đăng nhập, `Cache-Control: no-store`) → `{ google_maps_key: string|null }`. Khoá trình duyệt Google Maps lấy từ secret `GOOGLE_MAPS_API_KEY` (Worker) hoặc biến môi trường cùng tên (Express). `null` → client dùng bản đồ OSM qua `/tiles`.
 - `GET /api/geocode/reverse?lat=&lng=` → `{ address, province_code|null }` (proxy Nominatim, có User-Agent, cache trong bộ nhớ). Dùng để tự điền địa chỉ khi bấm trên bản đồ.
 - `GET /api/geocode/search?q=` → `[{ display_name, lat, lng }]` (proxy Nominatim, countrycodes=vn, tối đa 5).

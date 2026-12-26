@@ -31,9 +31,11 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/tiles\//, /^\/ofm\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          // Google Maps (maps.googleapis.com, *.gstatic.com…) cố ý KHÔNG có route ở đây:
+          // service worker để trình duyệt tải trực tiếp, không lưu cache (điều khoản Google + khoá API).
           {
             // Hàm được tuần tự hoá vào sw.js → không dùng biến bên ngoài
             urlPattern: ({ url, sameOrigin }) =>
@@ -56,12 +58,22 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url }) => /(^|\.)tile\.openstreetmap\.org$/.test(url.hostname),
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/tiles/'),
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'osm-tiles',
+              cacheName: 'map-tiles',
               expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // Bản đồ vector OpenFreeMap qua proxy /ofm (style, TileJSON, tile .pbf, sprite, font) → dùng offline vùng đã xem
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/ofm/'),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'map-vector',
+              expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],
@@ -73,13 +85,17 @@ export default defineConfig({
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
       '/uploads': { target: API_TARGET, changeOrigin: true },
+      '/tiles': { target: API_TARGET, changeOrigin: true },
+      '/ofm': { target: API_TARGET, changeOrigin: false },
     },
   },
   preview: {
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
       '/uploads': { target: API_TARGET, changeOrigin: true },
+      '/tiles': { target: API_TARGET, changeOrigin: true },
+      '/ofm': { target: API_TARGET, changeOrigin: false },
     },
   },
-  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 900 },
+  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 1000 /* maplibre-gl (~940 kB) là chunk nạp động */ },
 });
